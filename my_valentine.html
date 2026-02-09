@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Valentine Confession - by Marcus</title>
+<style>
+  body {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    text-align: center;
+    background-color: #ffe6f2;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .container {
+    margin-top: 30px;
+    position: relative;
+  }
+
+  img {
+    width: 230px;
+    height: auto;
+    border-radius: 50%;
+    transition: transform 0.3s ease;
+  }
+
+  h1 {
+    margin: 20px 0;
+    font-size: 30px;
+    color: #ff1493;
+  }
+
+  button {
+    padding: 12px 25px;
+    font-size: 16px;
+    margin: 15px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    position: absolute;
+    transition: all 0.3s ease;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+  }
+
+  #yes {
+    background-color: #ff69b4;
+    color: white;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 50px;
+  }
+
+  #yes:hover {
+    transform: translateX(-50%) scale(1.1);
+    background-color: #ff1493;
+  }
+
+  #no {
+    background-color: #ff4500;
+    color: white;
+    top: 150px;
+    left: 150px;
+  }
+
+  .floating-heart {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background-color: #ff69b4;
+    transform: rotate(-45deg);
+    animation: float 3s linear infinite;
+    opacity: 0.8;
+    z-index: 10;
+  }
+  .floating-heart::before,
+  .floating-heart::after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background-color: #ff69b4;
+    border-radius: 50%;
+  }
+  .floating-heart::before { top: -7.5px; left: 0; }
+  .floating-heart::after { top: 0; left: 7.5px; }
+
+  @keyframes float {
+    0% { transform: translateY(0) rotate(-45deg); opacity:0.8; }
+    100% { transform: translateY(-150px) rotate(-45deg); opacity:0; }
+  }
+
+  #message {
+    font-size: 20px;
+    color: #ff1493;
+    margin-top: 15px;
+    min-height: 24px;
+    height: 24px;
+  }
+
+  /* Watermark */
+  #watermark {
+    position: fixed;
+    bottom: 5px;
+    right: 10px;
+    font-size: 12px;
+    color: rgba(0,0,0,0.3);
+    z-index: 1000;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <img src="https://media.giphy.com/media/l4pTdcifPZLpDjL1e/giphy.gif" alt="Cute Valentine Animation" id="cuteImg">
+  <h1>Will you be my Valentine? ❤️</h1>
+  <button id="yes">Yes</button>
+  <button id="no">No</button>
+  <div id="message"></div>
+</div>
+
+<!-- Watermark -->
+<div id="watermark">Made by Marcus 💖</div>
+
+<!-- Sound effects -->
+<audio id="heartSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="laughSound" src="https://www.soundjay.com/human/sounds/laugh-1.mp3"></audio>
+
+<script>
+  const noBtn = document.getElementById('no');
+  const yesBtn = document.getElementById('yes');
+  const cuteImg = document.getElementById('cuteImg');
+  const heartSound = document.getElementById('heartSound');
+  const laughSound = document.getElementById('laughSound');
+  const messageEl = document.getElementById('message');
+
+  // Typing little message
+  const messageText = "I hope you say Yes! 💖";
+  let charIndex = 0;
+  function typeMessage() {
+    if(charIndex < messageText.length) {
+      messageEl.textContent += messageText.charAt(charIndex);
+      charIndex++;
+      setTimeout(typeMessage, 100);
+    }
+  }
+  typeMessage();
+
+  // Floating hearts continuously
+  function createFloatingHeart() {
+    const heart = document.createElement('div');
+    heart.classList.add('floating-heart');
+    heart.style.left = Math.random() * window.innerWidth + 'px';
+    heart.style.bottom = '0px';
+    heart.style.backgroundColor = ['#ff69b4','#ff1493','#ff6347','#ff4500'][Math.floor(Math.random()*4)];
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 3000);
+  }
+  setInterval(createFloatingHeart, 500);
+
+  // Move No button randomly
+  function moveNoButton(btn) {
+    const maxX = window.innerWidth - btn.offsetWidth - 20;
+    const maxY = window.innerHeight - btn.offsetHeight - 20;
+    const randomX = Math.floor(Math.random() * maxX);
+    const randomY = Math.floor(Math.random() * maxY);
+    const randomRotate = Math.floor(Math.random() * 60 - 30);
+    btn.style.left = randomX + 'px';
+    btn.style.top = randomY + 'px';
+    btn.style.transform = `rotate(${randomRotate}deg)`;
+  }
+
+  // No button chasing cursor
+  function chaseCursor(e, btn) {
+    const btnX = btn.offsetLeft + btn.offsetWidth/2;
+    const btnY = btn.offsetTop + btn.offsetHeight/2;
+    const dx = e.clientX - btnX;
+    const dy = e.clientY - btnY;
+    const distance = Math.sqrt(dx*dx + dy*dy);
+    if(distance < 150){ // start moving if cursor is near
+      btn.style.left = (btn.offsetLeft - dx/5) + 'px';
+      btn.style.top = (btn.offsetTop - dy/5) + 'px';
+    }
+  }
+
+  // No button splitting
+  function splitNoButton() {
+    if(document.querySelectorAll('.no-split').length < 2) {
+      const clone = noBtn.cloneNode(true);
+      clone.classList.add('no-split');
+      document.body.appendChild(clone);
+      clone.style.left = (parseInt(noBtn.style.left || 150) + 100) + 'px';
+      clone.style.top = (parseInt(noBtn.style.top || 150) + 50) + 'px';
+      clone.addEventListener('mouseenter', () => {
+        moveNoButton(clone);
+        laughSound.play();
+      });
+      clone.addEventListener('mousemove', e => chaseCursor(e, clone));
+      clone.addEventListener('click', () => {
+        laughSound.play();
+        moveNoButton(clone);
+      });
+    }
+  }
+
+  // No button events
+  noBtn.addEventListener('mouseenter', () => {
+    moveNoButton(noBtn);
+    laughSound.play();
+    splitNoButton();
+  });
+  noBtn.addEventListener('mousemove', e => chaseCursor(e, noBtn));
+  noBtn.addEventListener('click', () => {
+    laughSound.play();
+    moveNoButton(noBtn);
+  });
+
+  // Yes button click
+  yesBtn.addEventListener('click', function() {
+    heartSound.play();
+    for(let i=0; i<15; i++){
+      const heart = document.createElement('div');
+      heart.classList.add('floating-heart');
+      heart.style.left = (yesBtn.offsetLeft + Math.random()*yesBtn.offsetWidth) + 'px';
+      heart.style.top = yesBtn.offsetTop + 'px';
+      heart.style.backgroundColor = ['#ff69b4','#ff1493','#ff4500','#ff6347'][Math.floor(Math.random()*4)];
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1200);
+    }
+    alert("Yay! 💖 I knew you would say yes!");
+  });
+
+  // Cute image hover effect
+  cuteImg.addEventListener('mouseenter', () => {
+    cuteImg.style.transform = 'scale(1.15) rotate(8deg)';
+  });
+  cuteImg.addEventListener('mouseleave', () => {
+    cuteImg.style.transform = 'scale(1) rotate(0deg)';
+  });
+
+</script>
+</body>
+</html>
